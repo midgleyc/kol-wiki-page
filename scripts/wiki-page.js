@@ -215,6 +215,15 @@ function item(id) {
 		usable = true
 		usableProps.set('type', 'combat')
 	}
+	if (type == 'familiar') {
+		usableProps.set('type', 'familiar');
+		const familiars = Familiar.all().filter(x => x.hatchling == it.name);
+		if (familiars.length > 0) {
+			const familiar = familiars[0];
+			props.set('hatch', familiar);
+			usableProps.set('becomes', familiar);
+		}
+	}
 	const outfits = Object.values(allNormalOutfits()).filter(x => outfitPieces(x).includes(it));
 	if (outfits.length > 0) {
 		const outfit = outfits[0];
