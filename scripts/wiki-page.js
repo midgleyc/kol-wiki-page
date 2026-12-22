@@ -273,6 +273,9 @@ function item(id) {
 		var eff = isConsumable ? 'posteffect' : 'effect'
 		usableProps.set(eff, makeTemplate('acquireEffect', new Map([['effect', potEffect], ['duration', duration]]), false))
 	}
+	if (it.attributes.includes('perishable')) {
+		props.set('note1', 'This item is perishable, and will become less good after Crimbo is over.');
+	}
 	if (usable) {
 		usableProps.set('text', '{{NeedsText}}')
 		const advs = it.adventures;
