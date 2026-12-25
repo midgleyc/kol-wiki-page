@@ -2,6 +2,10 @@
 const k = require('kolmafia')
 Object.assign(globalThis, k);
 
+function commafyNumber(num) {
+	return `${num}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
 function replaceElements(input) {
 	return input
 	.replace("<font color=blue>Cold Damage</font>", "{{element|Cold}}")
@@ -104,10 +108,10 @@ function skill(id) {
 }
 
 function itemObtainedFrom(it) {
+	let ret = "";
 	// which monsters drop this?
 	const monsters = Monster.all().filter(m => itemDropsArray(m).some(x => x.drop == it))
 	if (monsters.length > 0) {
-		let ret = "";
 		// and where do we find them?
 		for (let monster of monsters) {
 			const locations = Location.all().filter(x => Object.keys(getLocationMonsters(x)).some(x => x == monster.name))
@@ -115,6 +119,17 @@ function itemObtainedFrom(it) {
 				ret += `;[[${location}]]\n:[[${monster}]]\n`
 			}
 		}
+	}
+	// any coinmasters sell it?
+	const coinmasters = Coinmaster.all().filter(x => sellsItem(x, it));
+	if (coinmasters.length > 0) {
+		for (let cm of coinmasters) {
+			const cost = sellCost(cm, it);
+			const price = Object.entries(cost).map(x => `${commafyNumber(x[1])} [[${x[0]}]]${x[1] == 1 ? '' : 's'}`).join(", ");
+			ret += `;Stores\n:[[${cm}]] (${price})\n`
+		}
+	}
+	if (ret) {
 		if (ret.endsWith('\n')) ret = ret.slice(0, -1)
 		return ret;
 	}
