@@ -1,5 +1,6 @@
 'use strict';
 const k = require('kolmafia')
+const { sellCostEntries } = require('wiki_page_ordered_sell_cost.ash')
 Object.assign(globalThis, k);
 
 function commafyNumber(num) {
@@ -124,8 +125,7 @@ function itemObtainedFrom(it) {
 	const coinmasters = Coinmaster.all().filter(x => sellsItem(x, it));
 	if (coinmasters.length > 0) {
 		for (let cm of coinmasters) {
-			const cost = sellCost(cm, it);
-			const price = Object.entries(cost).map(x => `${commafyNumber(x[1])} [[${x[0]}]]${x[1] == 1 ? '' : 's'}`).join(", ");
+			const price = Object.values(sellCostEntries(cm, it)).map(x => [x.key, x.value]).map(x => `${commafyNumber(x[1])} [[${x[0]}]]${x[1] == 1 ? '' : 's'}`).join(", ");
 			ret += `;Stores\n:[[${cm}]] (${price})\n`
 		}
 	}
